@@ -1,0 +1,12 @@
+﻿################################################################################
+# Данный GITIGNORE-файл был автоматически создан Microsoft(R) Visual Studio.
+################################################################################
+
+/lab5/.vs/Lab5.slnx
+/lab5/src/Lab5.Application/bin/Debug/net11.0
+/lab5/src/Lab5.Application/obj
+/lab5/src/Lab5.Database/.vs
+/lab5/src/Lab5.Database/bin/Debug/net11.0
+/lab5/src/Lab5.Database/obj
+/lab5/src/Lab5.WebApi/bin/Debug/net11.0
+/lab5/src/Lab5.WebApi/obj
