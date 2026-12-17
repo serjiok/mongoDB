@@ -1,0 +1,159 @@
+Выведите прайс-лист всех товаров с названиями разделов из коллекции sections. Не добавляйте сортировку.
+db.items.aggregate([
+    {
+        $lookup:{
+            from: "sections",
+            localField: "sectionId",
+            foreignField: "_id",
+            as: "section"
+        }
+    },
+    {
+        $unwind:{
+            path: "$section"
+        }
+    },
+    {
+        $project:{
+            _id:0,
+            sku:1,
+            name:1,
+            price:1,
+            section: "$section.name"
+        }
+    }
+])
+
+Покажите каждый раздел каталога со списком его товаров — артикулом и названием каждого. Для пустых разделов покажите пустой список. Учитывайте все товары, в том числе скрытые из каталога и закончившиеся на складе. Не добавляйте сортировку.
+db.sections.aggregate([
+    {
+        $lookup:{
+            from: "items",
+            localField: "_id",
+            foreignField: "sectionId",
+            as: "items"
+        }
+    },
+    {
+        $project:{
+            _id:0,
+            name:1,
+            items:{
+                $map: {
+                    input:"$items",
+                    as: "item",
+                    in: {sku: "$$item.sku", name: "$$item.name"}
+                }
+            }
+        }
+    }
+])
+
+Для каждого раздела каталога выведите подборку товаров с меткой «подарок» (tags) — артикул и название каждого. Если подходящих товаров в разделе нет, покажите пустой список. Учитывайте все товары, в том числе скрытые из каталога и закончившиеся на складе. Не добавляйте сортировку.
+db.sections.aggregate([
+    {
+        $lookup:{
+            from: "items",
+            localField: "_id",
+            foreignField: "sectionId",
+            as: "giftitems"
+        }
+    },
+    {
+        $project:{
+            _id:0,
+            name:"$name",
+            gifts:{
+                $map:{
+                    input:{
+                        $filter:{
+                            input: "$giftitems",
+                            as: "item",
+                            cond:{
+                                $in: ["подарок", {$ifNull:["$$item.tags", []]}]
+                            }
+                        }
+                    },
+                    as: "item",
+                    in: {sku: "$$item.sku", name: "$$item.name"}
+                }
+            }
+        }
+    }
+])
+
+Для каждого раздела каталога покажите три его самых дешёвых товара — артикул, название и цену каждого. В каждом списке сначала идут более дешёвые товары, а при одинаковой цене — с меньшим артикулом (sku); по этому же правилу решайте, какие товары с одинаковой ценой войдут в тройку, если мест хватает не всем. Учитывайте все товары, в том числе скрытые из каталога и закончившиеся на складе. Для разделов без товаров покажите пустой список. Сами разделы не сортируйте.
+db.sections.aggregate([
+    {
+        $lookup:{
+            from: "items",
+            let: { sectionId: "$_id"},
+            pipeline: [
+                {
+                    $match: {
+                        $expr: {$eq: ["$sectionId","$$sectionId"]}
+                    }
+                },
+                {
+                    $sort:{price:1, sku:1}
+                },
+                {
+                    $limit:3
+                },
+                {
+                    $project:{
+                        _id:0,
+                        sku:1,
+                        name:1,
+                        price:1
+                    }
+                }
+            ],
+            as: "cheapest"      
+        }
+    },
+    {
+        $project:{
+            _id:0,
+            name:1,
+            cheapest:1
+        }
+    }
+])
+
+Выведите товары, которые дороже средней цены по своему разделу, — артикул, название и цену каждого. Учитывайте все товары, в том числе скрытые из каталога и закончившиеся на складе. Сначала должны идти товары с меньшим артикулом.
+db.items.aggregate([
+    {
+        $group:{
+            _id: "$sectionId",
+            avgPrice:{$avg:"$price"}
+        }
+    },
+    {
+        $lookup:{
+            from: "items",
+            localField: "_id",
+            foreignField: "sectionId",
+            as: "items"
+        }
+    },
+    {
+        $unwind: "$items"
+    },
+    {
+        $match:{
+            $expr:{$gt:["$items.price", "$avgPrice"]}
+        }
+    },
+    {
+        $sort: { "items.sku": 1 }
+    },
+    {
+        $project:{
+            _id:0,
+            sku: "$items.sku",
+            name: "$items.name",
+            price: "$items.price"
+        }
+    }
+])
