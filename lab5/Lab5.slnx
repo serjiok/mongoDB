@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Lab5.Application/Lab5.Application.csproj" Id="8b321990-3528-4d82-91b1-5f69b113dd07" />
+  <Project Path="src/Lab5.Database/Lab5.Database.csproj" />
+  <Project Path="src/Lab5.WebApi/Lab5.WebApi.csproj" Id="1feedacd-bf00-4480-ad43-3d79e1ca9494" />
+</Solution>
