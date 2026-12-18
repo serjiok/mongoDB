@@ -107,5 +107,6 @@ internal class ConfigMapster : IRegister
     {
         config.NewConfig<Database.Models.Satelite, Application.Models.Satelite>().TwoWays();
         config.NewConfig<Database.Models.GroundStation, Application.Models.GroundStation>().TwoWays();
+        config.NewConfig<Database.Models.Telemetry, Application.Models.TemperatureGraph>();
     }
 }

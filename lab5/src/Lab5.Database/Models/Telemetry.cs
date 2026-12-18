@@ -8,6 +8,8 @@ namespace Lab5.Database.Models;
 /// </summary>
 public sealed class Telemetry
 {
+    [Key]
+    public ObjectId Id { get; set; }
     /// <summary>
     /// Ссылка на спутник
     /// </summary>

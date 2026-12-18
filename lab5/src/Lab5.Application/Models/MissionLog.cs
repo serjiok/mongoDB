@@ -1,4 +1,5 @@
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace Lab5.Application.Models;
 
@@ -10,7 +11,9 @@ public sealed class MissionLog
     /// <summary>
     /// Спутник
     /// </summary>
-    public ObjectId SatelliteId {get; set;}
+    [BsonId]
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? SatelliteId {get; set;}
     /// <summary>
     /// Время события
     /// </summary>

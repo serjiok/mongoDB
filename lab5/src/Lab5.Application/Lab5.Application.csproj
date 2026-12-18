@@ -15,4 +15,9 @@
     <ProjectReference Include="..\Lab5.Database\Lab5.Database.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Commands\GroundStations\" />
+    <Folder Include="Commands\Telemetries\" />
+  </ItemGroup>
+
 </Project>

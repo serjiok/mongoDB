@@ -1,4 +1,5 @@
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace Lab5.Application.Models;
 
@@ -10,7 +11,9 @@ public sealed class GroundStation
     /// <summary>
     /// Идентификатор
     /// </summary>
-    public ObjectId Id {get; set;}
+    [BsonId]
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? Id {get; set;}
     /// <summary>
     /// Название станции
     /// </summary>

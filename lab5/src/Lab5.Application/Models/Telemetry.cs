@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace Lab5.Application.Models;
 
@@ -11,11 +12,15 @@ public sealed class Telemetry
     /// <summary>
     /// Ссылка на спутник
     /// </summary>
-    public ObjectId SatelliteId {get; set;}
+    [BsonId]
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? SatelliteId {get; set;}
     /// <summary>
     /// Ссылка на станцию
     /// </summary>
-    public ObjectId GroundStationId {  get; set; }
+    [BsonId]
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? GroundStationId {  get; set; }
     /// <summary>
     /// Время пакета
     /// </summary>
