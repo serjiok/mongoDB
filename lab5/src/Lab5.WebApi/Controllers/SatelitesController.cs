@@ -1,17 +1,16 @@
 ﻿using Lab5.Application.Commands.Satelites;
 using Lab5.Application.Models;
-using Lab5.Database.Models;
 using MapsterMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
-using System.Text.Json;
+using MongoDB.Driver;
 
 namespace Lab5.WebApi.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public sealed class SatelitesController(IMediator mediator, IMapper mapper) : ControllerBase
+public sealed class SatelitesController(IServiceProvider serviceProvider, IMediator mediator, IMapper mapper) : ControllerBase
 {
     [HttpPost(nameof(Get))]
     public async Task<List<Application.Models.Satelite>> Get(Filter filter, CancellationToken cancellationToken = default)
@@ -45,5 +44,15 @@ public sealed class SatelitesController(IMediator mediator, IMapper mapper) : Co
 
         await mediator.Send(new DeleteSateliteCommand() { Id = objectId }, cancellationToken);
         return Ok();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> test()
+    {
+        var database = serviceProvider.GetRequiredService<IMongoDatabase>();
+        var c = database.GetCollection<Database.Models.Satelite>("Satelites");
+        var result = await c.Find(_ => true).ToListAsync();
+        var dto = mapper.Map<List<Application.Models.Satelite>>(result);
+        return Ok(dto);
     }
 }

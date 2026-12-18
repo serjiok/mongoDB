@@ -5,6 +5,8 @@ using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using MongoDB.Bson;
+using MongoDB.Driver.GeoJsonObjectModel;
 using NLog.Extensions.Logging;
 using System.Text;
 
@@ -105,8 +107,20 @@ internal class ConfigMapster : IRegister
 {
     public void Register(TypeAdapterConfig config)
     {
+        config.NewConfig<ObjectId, string>().MapWith(src => src.ToString());
+        config.NewConfig<string, ObjectId>().MapWith(src => ParseObjectId(src));
+
         config.NewConfig<Database.Models.Satelite, Application.Models.Satelite>().TwoWays();
+
         config.NewConfig<Database.Models.GroundStation, Application.Models.GroundStation>().TwoWays();
         config.NewConfig<Database.Models.Telemetry, Application.Models.TemperatureGraph>();
+    }
+
+    private static ObjectId ParseObjectId(string? src)
+    {
+        var result = ObjectId.TryParse(src, out var id)
+            ? id
+            : ObjectId.GenerateNewId(); // или ObjectId.Empty
+        return result;
     }
 }

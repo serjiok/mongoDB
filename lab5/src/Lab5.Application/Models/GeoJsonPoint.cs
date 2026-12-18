@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace Lab5.Application.Models;
 
 /// <summary>
@@ -7,9 +5,6 @@ namespace Lab5.Application.Models;
 /// </summary>
 public sealed class GeoJsonPoint
 {
-    public string Type {get;set;} = "Point";
-    [Range(-180, 180)]
-    public int Latitude {get;set;}
-    [Range(-180, 180)]
-    public int Longitude {get;set;}
+    //public string Type { get; set; } = "Point";
+    public double[] Coordinates { get; set; } = [0, 0]; //lon, lat
 }

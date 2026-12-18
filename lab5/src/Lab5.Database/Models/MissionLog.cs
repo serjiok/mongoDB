@@ -1,4 +1,5 @@
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace Lab5.Database.Models;
 
@@ -14,6 +15,7 @@ public sealed class MissionLog
     /// <summary>
     /// Время события
     /// </summary>
+    [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime Timestamp {get; set;}
     /// <summary>
     /// command / anomaly / mode_change

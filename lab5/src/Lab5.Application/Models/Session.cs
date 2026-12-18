@@ -1,6 +1,3 @@
-using MongoDB.Bson;
-using MongoDB.Bson.Serialization.Attributes;
-
 namespace Lab5.Application.Models;
 
 /// <summary>
@@ -11,14 +8,10 @@ public sealed class Session
     /// <summary>
     /// Спутник
     /// </summary>
-    [BsonId]
-    [BsonRepresentation(BsonType.ObjectId)]
-    public string SatelliteId {get; set;}
+    public string? SatelliteId {get; set;}
     /// <summary>
     /// Станция
     /// </summary>
-    [BsonId]
-    [BsonRepresentation(BsonType.ObjectId)]
     public string? GroundStationId {get; set;}
     /// <summary>
     /// Границы сеанса

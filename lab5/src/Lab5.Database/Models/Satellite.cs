@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Driver.GeoJsonObjectModel;
 
 namespace Lab5.Database.Models;
 
@@ -28,13 +30,16 @@ public sealed class Satelite
     /// <summary>
     /// Дата запуска
     /// </summary>
+    [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime Launch_date {get; set;}
     /// <summary>
     /// Последняя известная позиция [lon, lat]
     /// </summary>
-    public GeoJsonPoint? Current_position {get; set;}
+    //public GeoJsonPoint? Current_position {get; set;}
+    public GeoJsonPoint Current_position { get; set; } = null!;
     /// <summary>
     /// Время последнего пакета
     /// </summary>
+    [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime Last_telemetry_at {get; set;}
 }

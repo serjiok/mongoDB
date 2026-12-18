@@ -1,7 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using MongoDB.Bson;
-using MongoDB.Bson.Serialization.Attributes;
-
 namespace Lab5.Application.Models;
 
 /// <summary>
@@ -12,8 +8,6 @@ public sealed class Satelite
     /// <summary>
     /// Идентификатор
     /// </summary>
-    [BsonId]
-    [BsonRepresentation(BsonType.ObjectId)]
     public string? Id { get; set; }
     /// <summary>
     /// Название, например CubeSat-Student-1

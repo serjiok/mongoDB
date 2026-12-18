@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
+using MongoDB.Driver;
 
 namespace Lab5.Database;
 
@@ -22,6 +23,15 @@ public static class Configuration
             serviceCollection.AddTransient<IWrite<ObjectId, Satelite>, SateliteRepository>();
             serviceCollection.AddTransient<IRead<ObjectId, GroundStation>, GroundStationRepository>();
             serviceCollection.AddTransient<IWrite<ObjectId, GroundStation>, GroundStationRepository>();
+            serviceCollection.AddTransient<IMongoClient>(_ =>
+            {
+                return new MongoClient(connectionString);
+            });
+            serviceCollection.AddTransient<IMongoDatabase>(s =>
+            {
+                var client = s.GetRequiredService<IMongoClient>();
+                return client.GetDatabase(databaseName);
+            });
 
             return serviceCollection;
         }
