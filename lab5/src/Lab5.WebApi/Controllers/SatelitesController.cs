@@ -51,8 +51,86 @@ public sealed class SatelitesController(IServiceProvider serviceProvider, IMedia
     {
         var database = serviceProvider.GetRequiredService<IMongoDatabase>();
         var c = database.GetCollection<Database.Models.Satelite>("Satelites");
-        var result = await c.Find(_ => true).ToListAsync();
-        var dto = mapper.Map<List<Application.Models.Satelite>>(result);
+        var results = await c.Find("{}").ToListAsync();
+        var dto = mapper.Map<List<Application.Models.Satelite>>(results);
         return Ok(dto);
+
+        // Произвольная команда в формате JSON (аналог db.users.find({ age: { $gt: 18 } }))
+
+        //var builder = Builders<User>.Filter;
+
+        // Собираем фильтр из частей
+        //var filter = builder.Gt(u => u.Age, 18) & builder.Eq(u => u.Status, "active");
+
+        //var results = await collection
+        //    .Find(filter)
+        //    .Sort(Builders<User>.Sort.Descending(u => u.Age))
+        //    .Limit(10)
+        //    .ToListAsync();
+
+        //var results = await collection
+        //.Find(u => u.Age > 18 && u.Status == "active")
+        //.SortByDescending(u => u.Age)
+        //.Limit(10)
+        //.ToListAsync();
+        //string jsonCommand = @"
+        //{
+        //    ""find"": ""users"",
+        //    ""filter"": { ""age"": { ""$gt"": 18 } },
+        //    ""limit"": 10
+        //}";
+        //var command = new BsonDocumentCommand<BsonDocument>(BsonDocument.Parse(jsonCommand));
+        //BsonDocument result = await database.RunCommandAsync(command);
+        //var documents = result["cursor"]["firstBatch"].AsBsonArray;
+        //foreach (var doc in documents)
+        //{
+        //    Console.WriteLine(doc.ToJson());
+        //}
+
+        //string jsonFilter = "{ \"age\": { \"$gt\": 18 }, \"status\": \"active\" }";
+        //string jsonSort = "{ \"age\": -1 }";
+
+        //var results = await collection
+        //    .Find(jsonFilter) // Строка неявно приводится к FilterDefinition
+        //    .Sort(jsonSort)   // Строка неявно приводится к SortDefinition
+        //    .Limit(10)
+        //    .ToListAsync();
+
+        //    var stats = await collection.Aggregate()
+        //// 1. Фильтрация ($match)
+        //.Match(u => u.Age > 18 && u.Status == "active")
+        //// 2. Группировка ($group)
+        //.Group(
+        //    u => u.City, // Поле, по которому группируем (_id)
+        //    g => new CityStatDto
+        //    {
+        //        City = g.Key,
+        //        UsersCount = g.Count(),
+        //        AverageAge = g.Average(u => u.Age)
+        //    }
+        //)
+        //// 3. Сортировка ($sort)
+        //.SortByDescending(s => s.UsersCount)
+        //.ToListAsync();
+
+        //    var usersWithOrders = await usersCollection.Aggregate()
+        //.Match(u => u.Id == userId)
+        //.Lookup<User, Order, UserWithOrdersDto>(
+        //    foreignCollection: ordersCollection, // С какой коллекцией объединяем
+        //    localField: u => u.Id,               // Поле в users
+        //    foreignField: o => o.UserId,         // Поле в orders
+        //    @as: dto => dto.Orders               // Куда положить результат (массив)
+        //)
+        //.FirstOrDefaultAsync();
+
+        //    var userDtos = await collection
+        //.Find(u => u.Age > 18)
+        //.Project(u => new UserShortDto
+        //{
+        //    FullName = u.FirstName + " " + u.LastName,
+        //    Email = u.Email
+        //})
+        //.ToListAsync();
+
     }
 }
