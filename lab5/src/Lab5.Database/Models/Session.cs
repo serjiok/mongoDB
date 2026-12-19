@@ -27,7 +27,7 @@ public sealed class Session
     /// <summary>
     /// Сколько пакетов принято
     /// </summary>
-    public uint PacketCount {get; set;}
+    public int PacketCount {get; set;}
     /// <summary>
     /// Максимальный угол возвышения
     /// </summary>
