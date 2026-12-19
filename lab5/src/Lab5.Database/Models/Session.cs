@@ -14,32 +14,40 @@ public sealed class Session
     /// <summary>
     /// Спутник
     /// </summary>
+    [BsonElement("satelliteId")]
     public ObjectId SatelliteId {get; set;}
     /// <summary>
     /// Станция
     /// </summary>
+    [BsonElement("groundStationId")]
     public ObjectId GroundStationId {get; set;}
     /// <summary>
     /// Границы сеанса
     /// </summary>
+    [BsonElement("startedAt")]
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime StartedAt {get; set;}
     /// <summary>
     /// Сколько пакетов принято
     /// </summary>
+    [BsonElement("packetCount")]
     public int PacketCount {get; set;}
     /// <summary>
     /// Максимальный угол возвышения
     /// </summary>
+    [BsonElement("maxElevationDeg")]
+    [Range(-180, 180)]
     public double MaxElevationDeg {get; set;}
 
     /// <summary>
     /// Extended reference Название спутника
     /// </summary>
-    public required string SateliteName { get; set; } = string.Empty;
+    [BsonElement("satelliteName")]
+    public required string SatelliteName { get; set; } = string.Empty;
 
     /// <summary>
     /// Extended reference Название наземной станции
     /// </summary>
+    [BsonElement("groundStationName")]
     public required string GroundStationName { get; set; } = string.Empty;
 }

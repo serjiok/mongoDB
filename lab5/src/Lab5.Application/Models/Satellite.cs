@@ -3,7 +3,7 @@ namespace Lab5.Application.Models;
 /// <summary>
 /// Cпутник
 /// </summary>
-public sealed class Satelite
+public sealed class Satellite
 {
     /// <summary>
     /// Идентификатор

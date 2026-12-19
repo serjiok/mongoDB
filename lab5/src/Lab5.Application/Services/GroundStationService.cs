@@ -47,14 +47,14 @@ internal static class QueryGroundStationExt
         {
             switch (filter.Property)
             {
-                case nameof(Satelite.Id):
+                case nameof(Satellite.Id):
                     {
                         query = filter.Asc == true ?
                            query.OrderBy(x => x.Id) :
                            query.OrderByDescending(x => x.Id);
                     }
                     break;
-                case nameof(Satelite.Name):
+                case nameof(Satellite.Name):
                     {
                         query = filter.Asc == true ?
                            query.OrderBy(x => x.Name) :

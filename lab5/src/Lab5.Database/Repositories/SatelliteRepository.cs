@@ -8,28 +8,28 @@ using System.Linq.Expressions;
 
 namespace Lab5.Database.Repositories;
 
-internal sealed class SateliteRepository(ContextDB context) : IRead<ObjectId, Satelite>, IWrite<ObjectId, Satelite>
+internal sealed class SatelliteRepository(ContextDB context) : IRead<ObjectId, Satellite>, IWrite<ObjectId, Satellite>
 {
-    public IQueryable<Satelite> Read(Expression<Func<Satelite, bool>>? predicate = null)
+    public IQueryable<Satellite> Read(Expression<Func<Satellite, bool>>? predicate = null)
     {
-        var query = context.Satelites.AsNoTracking();
+        var query = context.Satellites.AsNoTracking();
         return predicate == null ? query : query.Where(predicate);
     }
 
-    public Task AddAsync(Satelite value, CancellationToken cancellationToken = default) 
-        => context.Satelites.AddAsync(value, cancellationToken).AsTask();
+    public Task AddAsync(Satellite value, CancellationToken cancellationToken = default) 
+        => context.Satellites.AddAsync(value, cancellationToken).AsTask();
 
     public async Task DeleteAsync(ObjectId key, CancellationToken cancellationToken = default)
     {
         var item = await Read(x => x.Id.Equals(key)).SingleOrDefaultAsync(cancellationToken);
         if (item == null) return;
 
-        context.Satelites.Remove(item);
+        context.Satellites.Remove(item);
     }
 
-    public Task UpdateAsync(Satelite value, CancellationToken cancellationToken = default)
+    public Task UpdateAsync(Satellite value, CancellationToken cancellationToken = default)
     {
-        context.Satelites.Update(value);
+        context.Satellites.Update(value);
         return Task.CompletedTask;
     }
 

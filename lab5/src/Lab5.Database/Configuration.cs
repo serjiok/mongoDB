@@ -19,8 +19,8 @@ public static class Configuration
             var databaseName = configuration.GetSection("MongoDbSettings:DatabaseName").Value ?? throw new NullReferenceException();
 
             serviceCollection.AddDbContext<ContextDB>(options => options.UseMongoDB(connectionString, databaseName), ServiceLifetime.Transient);
-            serviceCollection.AddTransient<IRead<ObjectId, Satelite>, SateliteRepository>();
-            serviceCollection.AddTransient<IWrite<ObjectId, Satelite>, SateliteRepository>();
+            serviceCollection.AddTransient<IRead<ObjectId, Satellite>, SatelliteRepository>();
+            serviceCollection.AddTransient<IWrite<ObjectId, Satellite>, SatelliteRepository>();
             serviceCollection.AddTransient<IRead<ObjectId, GroundStation>, GroundStationRepository>();
             serviceCollection.AddTransient<IWrite<ObjectId, GroundStation>, GroundStationRepository>();
             serviceCollection.AddTransient<IMongoClient>(_ =>

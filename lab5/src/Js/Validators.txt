@@ -2,30 +2,30 @@ db.createCollection("MissionLogs", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
-      required: ["_id", "SatelliteId", "Timestamp", "Type", "Payload", "Operator"],
+      required: ["_id", "satelliteId", "timestamp", "type", "payload", "operator"],
       additionalProperties: false,
       properties: {
         _id: {
           bsonType: "objectId"
         },
-        SatelliteId: {
+        satelliteId: {
           bsonType: "objectId",
           description: "Идентификатор спутника"
         },
-        Timestamp: {
+        timestamp: {
           bsonType: "date",
           description: "Время события в UTC"
         },
-        Type: {
+        type: {
           bsonType: "string",
           enum: ["Command", "Anomaly", "ModeChange"]
         },
-        Payload: {
+        payload: {
           bsonType: "string",
           minLength: 1,
           description: "Детали (команда, код аномалии)"
         },
-        Operator: {
+        operator: {
           bsonType: "string",
           enum: ["Antenna", "Engine", "EnergyBlock", "Mother"]
         }
@@ -35,3 +35,313 @@ db.createCollection("MissionLogs", {
   validationLevel: "strict",
   validationAction: "error"
 });
+
+db.createCollection("TelemetryFlats", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "satelliteId", "groundStationId", "timeStamp",
+                 "temperatureC", "voltageV", "altitude", "signalStrength"],
+      properties: {
+        _id: {
+          bsonType: "objectId",
+          description: "Id — ObjectId (генерируется автоматически, если не задан)"
+        },
+        satelliteId: {
+          bsonType: "objectId",
+          description: "Ссылка на спутник — обязательный ObjectId"
+        },
+        groundStationId: {
+          bsonType: "objectId",
+          description: "Ссылка на станцию — обязательный ObjectId"
+        },
+        timeStamp: {
+          bsonType: "date",
+          description: "Время пакета — UTC DateTime"
+        },
+        temperatureC: {
+          bsonType: ["double", "decimal", "int", "long"],
+          description: "Температура в °C — числовое поле"
+        },
+        voltageV: {
+          bsonType: ["double", "decimal", "int", "long"],
+          description: "Напряжение в вольтах — числовое поле"
+        },
+        altitude: {
+          bsonType: ["double", "decimal", "int", "long"],
+          description: "Высота орбиты — числовое поле"
+        },
+        signalStrength: {
+          bsonType: "int",
+          minimum: -100,
+          maximum: 100,
+          description: "Уровень сигнала — целое от -100 до 100"
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});
+
+
+db.createCollection("TelemetryBuckets", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "satelliteId", "groundStationId",
+                 "buckedStart", "buckedEnd", "count", "telemetries"],
+      properties: {
+        _id: {
+          bsonType: "objectId",
+          description: "Id — ObjectId (генерируется автоматически, если не задан)"
+        },
+        satelliteId: {
+          bsonType: "objectId",
+          description: "Ссылка на спутник — обязательный ObjectId"
+        },
+        groundStationId: {
+          bsonType: "objectId",
+          description: "Ссылка на станцию — обязательный ObjectId"
+        },
+        buckedStart: {
+          bsonType: "date",
+          description: "Дата начала корзины — UTC DateTime"
+        },
+        buckedEnd: {
+          bsonType: "date",
+          description: "Дата окончания корзины — UTC DateTime"
+        },
+        count: {
+          bsonType: "int",
+          minimum: 0,
+          description: "Количество записей в корзине"
+        },
+        telemetries: {
+          bsonType: "array",
+          minItems: 0,
+          items: {
+            bsonType: "object",
+            required: ["timeStamp", "temperatureC", "voltageV",
+                       "altitude", "signalStrength"],
+            properties: {
+              timeStamp:      { bsonType: "date" },
+              temperatureC:   { bsonType: ["double", "decimal", "int", "long"] },
+              voltageV:       { bsonType: ["double", "decimal", "int", "long"] },
+              altitude:       { bsonType: ["double", "decimal", "int", "long"] },
+              signalStrength: { bsonType: "int", minimum: -100, maximum: 100 }
+            }
+          },
+          description: "Значения телеметрии — массив объектов Telemetry"
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});
+
+
+
+db.createCollection("Sessions", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "satelliteId", "groundStationId", "startedAt",
+                 "packetCount", "maxElevationDeg",
+                 "satelliteName", "groundStationName"],
+      properties: {
+        _id: {
+          bsonType: "objectId",
+          description: "Id — ObjectId (генерируется автоматически, если не задан)"
+        },
+        satelliteId: {
+          bsonType: "objectId",
+          description: "Ссылка на спутник — обязательный ObjectId"
+        },
+        groundStationId: {
+          bsonType: "objectId",
+          description: "Ссылка на станцию — обязательный ObjectId"
+        },
+        startedAt: {
+          bsonType: "date",
+          description: "Границы сеанса — UTC DateTime"
+        },
+        packetCount: {
+          bsonType: "int",
+          minimum: 0,
+          description: "Сколько пакетов принято — неотрицательное целое"
+        },
+        maxElevationDeg: {
+          bsonType: ["double", "decimal", "int", "long"],
+          minimum: -180,
+          maximum: 180,
+          description: "Максимальный угол возвышения в градусах — от -180 до 180"
+        },
+        satelliteName: {
+          bsonType: "string",
+          minLength: 1,
+          description: "Extended reference: название спутника — непустая строка"
+        },
+        groundStationName: {
+          bsonType: "string",
+          minLength: 1,
+          description: "Extended reference: название наземной станции — непустая строка"
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});
+
+
+
+db.createCollection("Satellites", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "name", "noradId", "status",
+                 "launchDate", "currentPosition",
+                 "lastTelemetryAt", "packetCountTotal"],
+      properties: {
+        _id: {
+          bsonType: "objectId",
+          description: "Id — ObjectId (генерируется автоматически, если не задан)"
+        },
+        name: {
+          bsonType: "string",
+          minLength: 1,
+          description: "Название спутника — непустая строка, например CubeSat-Student-1"
+        },
+        noradId: {
+          bsonType: "int",
+          minimum: 1,
+          maximum: 999999,
+          description: "Номер NORAD — положительное целое"
+        },
+        status: {
+          enum: ["active", "decommissioned", "lost"],
+          description: "Статус — один из: active / decommissioned / lost"
+        },
+        launchDate: {
+          bsonType: "date",
+          description: "Дата запуска — UTC DateTime"
+        },
+        currentPosition: {
+          bsonType: "object",
+          required: ["type", "coordinates"],
+          properties: {
+            type: {
+              enum: ["Point"],
+              description: "Тип GeoJSON — Point"
+            },
+            coordinates: {
+              bsonType: "array",
+              minItems: 2,
+              maxItems: 2,
+              items: {
+                bsonType: "double",
+                minimum: -180,
+                maximum: 180
+              },
+              description: "Позиция [lon, lat] — ровно два числа"
+            }
+          },
+          description: "Последняя известная позиция — GeoJSON Point"
+        },
+        lastTelemetryAt: {
+          bsonType: "date",
+          description: "Время последнего пакета — Computed Pattern, UTC DateTime"
+        },
+        packetCountTotal: {
+          bsonType:  ["int", "long"],
+          minimum: 0,
+          description: "Количество пакетов — Computed Pattern, неотрицательное целое"
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});
+
+
+db.Satellites.createIndex({ currentPosition: "2dsphere" });
+db.getCollectionInfos({ name: "Satellites" })[0].options.validator
+db.Satellites.getIndexes()
+
+
+db.createCollection("GroundStations", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "name", "location", "active"],
+      properties: {
+        _id: {
+          bsonType: "objectId",
+          description: "Id — ObjectId (генерируется автоматически, если не задан)"
+        },
+        name: {
+          bsonType: "string",
+          minLength: 1,
+          description: "Название станции — непустая строка"
+        },
+        location: {
+          bsonType: "object",
+          required: ["type", "coordinates"],
+          properties: {
+            type: {
+              enum: ["Point"],
+              description: "Тип GeoJSON — Point"
+            },
+            coordinates: {
+              bsonType: "array",
+              minItems: 2,
+              maxItems: 2,
+              items: {
+                bsonType: "double",
+                minimum: -180,
+                maximum: 180
+              },
+              description: "Координаты [lon, lat] — ровно два числа"
+            }
+          },
+          description: "Координаты станции — GeoJSON Point"
+        },
+        active: {
+          bsonType: "bool",
+          description: "Работает ли станция"
+        },
+        antennas: {
+          bsonType: ["array", "null"],
+          items: {
+            bsonType: "object",
+            required: ["band", "gainDbi"],
+            properties: {
+              band: {
+                bsonType: ["int", "long"],
+                minimum: 0,
+                description: "Диапазон (код из uint) — неотрицательное целое"
+              },
+              gainDbi: {
+                bsonType: "int",
+                minimum: -100,
+                maximum: 100,
+                description: "Коэффициент усиления, dBi — от -100 до 100"
+              }
+            },
+            description: "Антенна станции"
+          },
+          description: "Список антенн — необязательный, может быть null"
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});
+
+
+db.GroundStations.createIndex({ currentPosition: "2dsphere" });
+

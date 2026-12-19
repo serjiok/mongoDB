@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using MongoDB.Bson;
-using MongoDB.Driver.GeoJsonObjectModel;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace Lab5.Database.Models;
 
@@ -17,17 +17,21 @@ public sealed class GroundStation
     /// <summary>
     /// Название станции
     /// </summary>
+    [BsonElement("name")]
     public required string Name {get; set;}
     /// <summary>
     /// Координаты
     /// </summary>
+    [BsonElement("location")]
     public GeoJsonPoint Location { get; set; } = null!;
     /// <summary>
     /// Список антенн
     /// </summary>
+    [BsonElement("antennas")]
     public IList<Antenna>? Antennas {get; set;}
     /// <summary>
     /// Работает ли станция
     /// </summary>
+    [BsonElement("active")]
     public bool Active {get; set;}
 }

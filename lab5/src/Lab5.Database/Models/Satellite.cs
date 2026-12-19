@@ -7,7 +7,7 @@ namespace Lab5.Database.Models;
 /// <summary>
 /// Cпутник
 /// </summary>
-public sealed class Satelite
+public sealed class Satellite
 {
     /// <summary>
     /// Идентификатор
@@ -17,32 +17,39 @@ public sealed class Satelite
     /// <summary>
     /// Название, например CubeSat-Student-1
     /// </summary>
+    [BsonElement("name")]
     public required string Name {get; set;}
     /// <summary>
     /// Номер NORAD
     /// </summary>
-    public int Norad_id { get; set; }
+    [BsonElement("noradId")]
+    public int NoradId { get; set; }
     /// <summary>
     /// active / decommissioned / lost 
     /// </summary>
+    [BsonElement("status")]
     public string Status {get; set;} = "active";
     /// <summary>
     /// Дата запуска
     /// </summary>
+    [BsonElement("launchDate")]
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
-    public DateTime Launch_date {get; set;}
+    public DateTime LaunchDate {get; set;}
     /// <summary>
     /// Последняя известная позиция [lon, lat]
     /// </summary>
-    public GeoJsonPoint Current_position { get; set; } = null!;
+    [BsonElement("currentPosition")]
+    public GeoJsonPoint CurrentPosition { get; set; } = null!;
     /// <summary>
     /// Время последнего пакета - Computed Pattern 
     /// </summary>
+    [BsonElement("lastTelemetryAt")]
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
-    public DateTime Last_telemetry_at {get; set;}
+    public DateTime LastTelemetryAt {get; set;}
 
     /// <summary>
     /// Количество пакетов - Computed Pattern 
     /// </summary>
+    [BsonElement("packetCountTotal")]
     public int PacketCountTotal { get; set; }
 }

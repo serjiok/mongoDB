@@ -7,15 +7,15 @@ using System.Linq.Expressions;
 
 namespace Lab5.Application.Services;
 
-public sealed class SateliteService(IWrite<ObjectId, Satelite> writeDB, IRead<ObjectId, Satelite> readDB)
+public sealed class SatelliteService(IWrite<ObjectId, Satellite> writeDB, IRead<ObjectId, Satellite> readDB)
 {
-    public Task<List<Satelite>> ReadAsync(Expression<Func<Satelite, bool>>? predicate = null, Models.Filter? filter = null, CancellationToken cancellationToken = default)
+    public Task<List<Satellite>> ReadAsync(Expression<Func<Satellite, bool>>? predicate = null, Models.Filter? filter = null, CancellationToken cancellationToken = default)
         => readDB.Read(predicate).ApplyFilter(filter).ToListAsync(cancellationToken);
 
-    public Task<int> CountAsync(Expression<Func<Satelite, bool>>? predicate, Models.Filter? filter = null, CancellationToken cancellationToken = default)
+    public Task<int> CountAsync(Expression<Func<Satellite, bool>>? predicate, Models.Filter? filter = null, CancellationToken cancellationToken = default)
         => readDB.Read(predicate).ApplyFilter(filter).CountAsync(cancellationToken);
 
-    public async Task AddAsync(Satelite value, CancellationToken cancellationToken = default)
+    public async Task AddAsync(Satellite value, CancellationToken cancellationToken = default)
     {
         await writeDB.AddAsync(value, cancellationToken);
         await writeDB.SaveAsync(cancellationToken);
@@ -27,7 +27,7 @@ public sealed class SateliteService(IWrite<ObjectId, Satelite> writeDB, IRead<Ob
         await writeDB.SaveAsync(cancellationToken);
     }
 
-    public async Task UpdateAsync(Satelite value, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(Satellite value, CancellationToken cancellationToken = default)
     {
         await writeDB.UpdateAsync(value, cancellationToken);
         await writeDB.SaveAsync(cancellationToken);
@@ -37,9 +37,9 @@ public sealed class SateliteService(IWrite<ObjectId, Satelite> writeDB, IRead<Ob
         => writeDB.BeginTransactionAsync(cancellationToken);
 }
 
-internal static class QuerySateliteExt
+internal static class QuerySatelliteExt
 {
-    public static IQueryable<Satelite> ApplyFilter(this IQueryable<Satelite> query, Models.Filter? filter)
+    public static IQueryable<Satellite> ApplyFilter(this IQueryable<Satellite> query, Models.Filter? filter)
     {
         if (filter == null) return query;
 
@@ -47,14 +47,14 @@ internal static class QuerySateliteExt
         {
             switch (filter.Property)
             {
-                case nameof(Satelite.Id):
+                case nameof(Satellite.Id):
                     {
                         query = filter.Asc == true ?
                            query.OrderBy(x => x.Id) :
                            query.OrderByDescending(x => x.Id);
                     }
                     break;
-                case nameof(Satelite.Name):
+                case nameof(Satellite.Name):
                     {
                         query = filter.Asc == true ?
                            query.OrderBy(x => x.Name) :

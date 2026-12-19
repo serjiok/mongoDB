@@ -11,7 +11,7 @@ public static class Configuration
     {
         public IServiceCollection ConfigureApp(IConfiguration configuration)
         {
-            serviceCollection.AddTransient<SateliteService>();
+            serviceCollection.AddTransient<SatelliteService>();
             serviceCollection.AddTransient<GroundStationService>();
             serviceCollection.AddMediatr();
             serviceCollection.AddSingleton<InitData>();

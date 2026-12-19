@@ -1,4 +1,4 @@
-﻿using Lab5.Application.Commands.Satelites;
+﻿using Lab5.Application.Commands.Satellites;
 using Lab5.Application.Models;
 using MapsterMapper;
 using MediatR;
@@ -10,29 +10,29 @@ namespace Lab5.WebApi.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public sealed class SatelitesController(IServiceProvider serviceProvider, IMediator mediator, IMapper mapper) : ControllerBase
+public sealed class SatellitesController(IServiceProvider serviceProvider, IMediator mediator, IMapper mapper) : ControllerBase
 {
     [HttpPost(nameof(Get))]
-    public async Task<List<Application.Models.Satelite>> Get(Filter filter, CancellationToken cancellationToken = default)
+    public async Task<List<Application.Models.Satellite>> Get(Filter filter, CancellationToken cancellationToken = default)
     {
-        var satelites = await mediator.Send(new GetSatelitesCommand() { Filter = filter }, cancellationToken);
-        var dto = mapper.Map<List<Application.Models.Satelite>>(satelites);
+        var satellites = await mediator.Send(new GetSatellitesCommand() { Filter = filter }, cancellationToken);
+        var dto = mapper.Map<List<Application.Models.Satellite>>(satellites);
         return dto;
     }
 
     [HttpPost(nameof(Add))]
-    public async Task<IActionResult> Add(Application.Models.Satelite item, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Add(Application.Models.Satellite item, CancellationToken cancellationToken = default)
     {
-        var satelite = mapper.Map<Database.Models.Satelite>(item);
-        await mediator.Send(new AddSateliteCommand() { Satelite = satelite }, cancellationToken);
+        var satellite = mapper.Map<Database.Models.Satellite>(item);
+        await mediator.Send(new AddSatelliteCommand() { Satellite = satellite }, cancellationToken);
         return Ok();
     }
 
     [HttpPut(nameof(Update))]
-    public async Task<IActionResult> Update(Application.Models.Satelite item, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Update(Application.Models.Satellite item, CancellationToken cancellationToken = default)
     {
-        var satelite = mapper.Map<Database.Models.Satelite>(item);
-        await mediator.Send(new UpdateSateliteCommand() { Satelite = satelite }, cancellationToken);
+        var satellite = mapper.Map<Database.Models.Satellite>(item);
+        await mediator.Send(new UpdateSatelliteCommand() { Satellite = satellite }, cancellationToken);
         return Ok();
     }
 
@@ -42,7 +42,7 @@ public sealed class SatelitesController(IServiceProvider serviceProvider, IMedia
         if (!ObjectId.TryParse(id, out var objectId))
             return BadRequest("Invalid ObjectId format.");
 
-        await mediator.Send(new DeleteSateliteCommand() { Id = objectId }, cancellationToken);
+        await mediator.Send(new DeleteSatelliteCommand() { Id = objectId }, cancellationToken);
         return Ok();
     }
 
@@ -50,9 +50,9 @@ public sealed class SatelitesController(IServiceProvider serviceProvider, IMedia
     public async Task<IActionResult> test()
     {
         var database = serviceProvider.GetRequiredService<IMongoDatabase>();
-        var c = database.GetCollection<Database.Models.Satelite>("Satelites");
+        var c = database.GetCollection<Database.Models.Satellite>("Satellites");
         var results = await c.Find("{}").ToListAsync();
-        var dto = mapper.Map<List<Application.Models.Satelite>>(results);
+        var dto = mapper.Map<List<Application.Models.Satellite>>(results);
         return Ok(dto);
 
         // Произвольная команда в формате JSON (аналог db.users.find({ age: { $gt: 18 } }))

@@ -6,7 +6,7 @@ namespace Lab5.Database;
 
 public sealed class ContextDB : DbContext
 {
-    public DbSet<Satelite> Satelites { get; set; }
+    public DbSet<Satellite> Satellites { get; set; }
     public DbSet<GroundStation> GroundStations { get; set; }
     public DbSet<TelemetryFlat> TelemetryFlats { get; set; }
     public DbSet<TelemetryBucket> TelemetryBuckets { get; set; }
@@ -19,7 +19,7 @@ public sealed class ContextDB : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.Entity<Satelite>().ToCollection(nameof(Satelites));
+        modelBuilder.Entity<Satellite>().ToCollection(nameof(Satellites));
         modelBuilder.Entity<GroundStation>().ToCollection(nameof(GroundStations));
         modelBuilder.Entity<Telemetry>().ToCollection(nameof(TelemetryFlats));
         modelBuilder.Entity<Telemetry>().ToCollection(nameof(TelemetryBuckets));

@@ -33,7 +33,7 @@ public sealed class Session
     /// <summary>
     /// Extended reference Название спутника
     /// </summary>
-    public string SateliteName { get; set; } = string.Empty;
+    public string SatelliteName { get; set; } = string.Empty;
 
     /// <summary>
     /// Extended reference Название наземной станции
