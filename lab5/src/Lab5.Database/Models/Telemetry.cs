@@ -1,26 +1,18 @@
 using System.ComponentModel.DataAnnotations;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace Lab5.Database.Models;
 
 /// <summary>
 /// телеметрия
 /// </summary>
-public sealed class Telemetry
+public class Telemetry
 {
-    [Key]
-    public ObjectId Id { get; set; }
-    /// <summary>
-    /// Ссылка на спутник
-    /// </summary>
-    public ObjectId SatelliteId {get; set;}
-    /// <summary>
-    /// Ссылка на станцию
-    /// </summary>
-    public ObjectId GroundStationId {  get; set; }
     /// <summary>
     /// Время пакета
     /// </summary>
+    [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime TimeStamp {get; set;}
     /// <summary>
     /// Температура

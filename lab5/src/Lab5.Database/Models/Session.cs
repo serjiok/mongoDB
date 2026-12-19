@@ -1,4 +1,5 @@
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace Lab5.Database.Models;
 
@@ -18,6 +19,7 @@ public sealed class Session
     /// <summary>
     /// Границы сеанса
     /// </summary>
+    [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime StartedAt {get; set;}
     /// <summary>
     /// Сколько пакетов принято
