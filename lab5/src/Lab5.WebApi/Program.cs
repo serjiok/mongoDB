@@ -11,7 +11,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.ConfigureWebApp(builder.Configuration);
 
-builder.Services.ConfigureMongoDB(builder.Configuration).ConfigureApp();
+builder.Services.ConfigureMongoDB(builder.Configuration).ConfigureApp(builder.Configuration);
 
 var app = builder.Build();
 app.MapOpenApi();

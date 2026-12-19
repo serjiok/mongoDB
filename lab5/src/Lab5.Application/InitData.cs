@@ -1,18 +1,14 @@
 ﻿using Lab5.Database;
 using Lab5.Database.Models;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace Lab5.Application;
 
-public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? logger)
+public sealed class InitData(IOptions<InitDataSetup> config, IMongoDatabase mongoDatabase, ILogger<InitData>? logger)
 {
-    private const int countTelemetry = 1000;
-    private const int countSeansePerDay = 4;
-    private const int countSeanseTimeInMinutes = 10;
-    private const int countEvent = 2_000;
-    
     private const string satelitesCollection = nameof(ContextDB.Satelites);
     private const string groundStationsCollection = nameof(ContextDB.GroundStations);
     private const string telemetryFlatCollection = nameof(ContextDB.TelemetryFlats);
@@ -20,7 +16,7 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
     private const string sessionCollection = nameof(ContextDB.Sessions);
     private const string eventCollection = nameof(ContextDB.MissionLogs);
 
-    private DateTime start = DateTime.UtcNow - TimeSpan.FromDays(5);
+    private DateTime start = DateTime.UtcNow - TimeSpan.FromDays(config.Value.StartDayBeforeNow);
     private DateTime end   = DateTime.UtcNow;
 
     public async Task InitAsync(CancellationToken cancellationToken = default)
@@ -28,9 +24,9 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
         await InitSatelitesAsync(cancellationToken);
         await InitGroudStationAsync(cancellationToken);
         await InitSessionsAsync(cancellationToken);
-        await InitFlatTelemetryAsync(countTelemetry, cancellationToken);
+        await InitFlatTelemetryAsync(config.Value.CountTelemetry, cancellationToken);
         await InitBucketTelemetryAsync(cancellationToken);
-        await InitEventsAsync(countEvent, cancellationToken);
+        await InitEventsAsync(config.Value.CountEvent, cancellationToken);
         await SetLastTimePacketForSatelite(cancellationToken);
     }
 
@@ -100,13 +96,13 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
     
     private async Task InitSessionsAsync(CancellationToken cancellationToken = default)
     {
-        if (countSeansePerDay * countSeanseTimeInMinutes > 1440) throw new ArgumentException("Moree 1440 minutes");
+        if (config.Value.CountSeansePerDay * config.Value.CountSeanseTimeInMinutes > 1440) throw new ArgumentException("Moree 1440 minutes");
 
             var collection = mongoDatabase.GetCollection<Session>(sessionCollection);
         if (await collection.CountDocumentsAsync(FilterDefinition<Session>.Empty, cancellationToken: cancellationToken) > 0) return;
 
         var totalDays = (end - start).TotalDays;
-        var count = (int)Math.Ceiling(totalDays * countSeansePerDay);
+        var count = (int)Math.Ceiling(totalDays * config.Value.CountSeansePerDay);
 
         logger?.LogInformation("Init sessions count - {e}", count);
         var satelites = (await mongoDatabase.GetCollection<Satelite>(satelitesCollection)
@@ -119,9 +115,9 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
         TimeSpan GetGap(DateTime dateTime)
         {
             TimeSpan totalAvailableTime = TimeSpan.FromDays(1) - dateTime.TimeOfDay;
-            TimeSpan totalSessionsTime = TimeSpan.FromMinutes(countSeansePerDay * countSeanseTimeInMinutes);
+            TimeSpan totalSessionsTime = TimeSpan.FromMinutes(config.Value.CountSeansePerDay * config.Value.CountSeanseTimeInMinutes);
             TimeSpan freeTime = totalAvailableTime - totalSessionsTime;
-            int gapsCount = countSeansePerDay + 1;
+            int gapsCount = config.Value.CountSeansePerDay + 1;
             TimeSpan gap = gapsCount > 0
                 ? TimeSpan.FromTicks(freeTime.Ticks / gapsCount)
                 : TimeSpan.Zero;
@@ -135,7 +131,7 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
         {
             currentStart += gap;
 
-            for (int j = 0; j < countSeansePerDay; j++)
+            for (int j = 0; j < config.Value.CountSeansePerDay; j++)
             {
                 foreach (var s in satelites)
                 {
@@ -149,7 +145,7 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
                         StartedAt = new DateTime(currentStart.Year, currentStart.Month, currentStart.Day, currentStart.Hour, currentStart.Minute, currentStart.Second),
                     });
                 }
-                currentStart +=  TimeSpan.FromMinutes(countSeanseTimeInMinutes) + gap;
+                currentStart +=  TimeSpan.FromMinutes(config.Value.CountSeanseTimeInMinutes) + gap;
             }
         }
 
@@ -208,7 +204,7 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
                 var bucket = buckets.SingleOrDefault(t => 
                 t.SatelliteId.Equals(tFlat.SatelliteId) &&
                 t.BuckedStart >= tFlat.TimeStamp && 
-                t.BuckedEnd >= tFlat.TimeStamp + TimeSpan.FromMinutes(countSeanseTimeInMinutes));
+                t.BuckedEnd >= tFlat.TimeStamp + TimeSpan.FromMinutes(config.Value.CountSeanseTimeInMinutes));
                 if (bucket == null)
                 {
                     bucket = new TelemetryBucket()

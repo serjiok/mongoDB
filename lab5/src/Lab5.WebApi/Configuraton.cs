@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using MongoDB.Bson;
-using MongoDB.Driver.GeoJsonObjectModel;
 using NLog.Extensions.Logging;
 using System.Text;
 
@@ -21,8 +20,6 @@ internal static class Configuraton
         public string SECRETKEY => configuration["Jwt:SECRETKEY"] ?? throw new NullReferenceException("SECRETKEY not found");
     }
 
-    
-
     extension (IServiceCollection serviceCollection)
     {
         public IServiceCollection ConfigureWebApp(IConfiguration configuration)
@@ -32,7 +29,8 @@ internal static class Configuraton
             serviceCollection.UseMapper();
 
             serviceCollection.ConfigureMongoDB(configuration);
-            serviceCollection.ConfigureApp();
+            serviceCollection.ConfigureApp(configuration);
+
             return serviceCollection;
         }
              
