@@ -20,7 +20,7 @@ public sealed class MissionLog
     /// <summary>
     /// Детали (команда, код аномалии)
     /// </summary>
-    public required object Payload {get; set;}
+    public required string Payload {get; set;}
     /// <summary>
     /// Кто отправил
     /// </summary>

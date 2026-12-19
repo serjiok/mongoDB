@@ -1,5 +1,6 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using System.ComponentModel.DataAnnotations;
 
 namespace Lab5.Database.Models;
 
@@ -8,6 +9,8 @@ namespace Lab5.Database.Models;
 /// </summary>
 public sealed class MissionLog
 {
+    [Key]
+    public ObjectId Id { get; set; }
     /// <summary>
     /// Спутник
     /// </summary>
@@ -24,7 +27,7 @@ public sealed class MissionLog
     /// <summary>
     /// Детали (команда, код аномалии)
     /// </summary>
-    public required object Payload {get; set;}
+    public required string Payload {get; set;}
     /// <summary>
     /// Кто отправил
     /// </summary>

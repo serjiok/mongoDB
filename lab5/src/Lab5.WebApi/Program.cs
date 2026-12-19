@@ -20,4 +20,7 @@ app.UseSwaggerUI();
 app.UseAuthorization();
 app.MapControllers();
 
+
+await app.Services.GetRequiredService<InitData>().InitAsync();
+
 app.Run();

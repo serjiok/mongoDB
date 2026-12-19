@@ -13,6 +13,7 @@ public static class Configuration
             servicCollection.AddTransient<SateliteService>();
             servicCollection.AddTransient<GroundStationService>();
             servicCollection.AddMediatr();
+            servicCollection.AddSingleton<InitData>();
 
             return servicCollection;
         }

@@ -11,6 +11,7 @@ public sealed class TelemetryBucket
 {
     [Key]
     public ObjectId Id { get; set; }
+
     /// <summary>
     /// Ссылка на спутник
     /// </summary>
@@ -19,17 +20,22 @@ public sealed class TelemetryBucket
     /// Ссылка на станцию
     /// </summary>
     public ObjectId GroundStationId { get; set; }
+
     /// <summary>
     /// Дата начала телеметрии в корзине
     /// </summary>
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime BuckedStart { get; set; }
+
     /// <summary>
     /// Дата окончания телеметрии в корзине
     /// </summary>
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime BuckedEnd { get; set; }
     
+    /// <summary>
+    /// Количество данных
+    /// </summary>
     public int Count { get; set; }
 
     /// <summary>

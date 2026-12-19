@@ -1,5 +1,6 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using System.ComponentModel.DataAnnotations;
 
 namespace Lab5.Database.Models;
 
@@ -8,6 +9,8 @@ namespace Lab5.Database.Models;
 /// </summary>
 public sealed class Session
 {
+    [Key]
+    public ObjectId Id { get; set; }
     /// <summary>
     /// Спутник
     /// </summary>
