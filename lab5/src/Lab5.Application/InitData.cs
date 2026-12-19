@@ -98,14 +98,15 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
         await collection.InsertManyAsync([station1, station2, station3]);
     }
     
-    public async Task InitSessionsAsync(CancellationToken cancellationToken = default)
+    private async Task InitSessionsAsync(CancellationToken cancellationToken = default)
     {
         if (countSeansePerDay * countSeanseTimeInMinutes > 1440) throw new ArgumentException("Moree 1440 minutes");
 
             var collection = mongoDatabase.GetCollection<Session>(sessionCollection);
         if (await collection.CountDocumentsAsync(FilterDefinition<Session>.Empty, cancellationToken: cancellationToken) > 0) return;
 
-        var count = (int)Math.Ceiling((end - start).TotalDays * countSeansePerDay);
+        var totalDays = (end - start).TotalDays;
+        var count = (int)Math.Ceiling(totalDays * countSeansePerDay);
 
         logger?.LogInformation("Init sessions count - {e}", count);
         var satelites = (await mongoDatabase.GetCollection<Satelite>(satelitesCollection)
@@ -128,11 +129,11 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
         }
 
         var currentStart = start - start.TimeOfDay;
+        var gap = GetGap(currentStart);
 
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < totalDays; i++)
         {
-            var gap = GetGap(currentStart);
-            currentStart += GetGap(start);
+            currentStart += gap;
 
             for (int j = 0; j < countSeansePerDay; j++)
             {
@@ -150,13 +151,12 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
                 }
                 currentStart +=  TimeSpan.FromMinutes(countSeanseTimeInMinutes) + gap;
             }
-            currentStart += TimeSpan.FromDays(1) - currentStart.TimeOfDay;
         }
 
         await collection.InsertManyAsync(sessions, cancellationToken: cancellationToken);
     }
 
-    public async Task InitFlatTelemetryAsync(int count, CancellationToken cancellationToken = default)
+    private async Task InitFlatTelemetryAsync(int count, CancellationToken cancellationToken = default)
     {
         var collection = mongoDatabase.GetCollection<TelemetryFlat>(telemetryFlatCollection);
         if (await collection.CountDocumentsAsync(FilterDefinition<TelemetryFlat>.Empty, cancellationToken: cancellationToken) > 0) return;
@@ -190,7 +190,7 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
         await collection.InsertManyAsync(telemetryFlats, cancellationToken: cancellationToken);
     }
 
-    public async Task InitBucketTelemetryAsync(CancellationToken cancellationToken = default)
+    private async Task InitBucketTelemetryAsync(CancellationToken cancellationToken = default)
     {
         var collection = mongoDatabase.GetCollection<TelemetryBucket>(telemetryBucketCollection);
         if (await collection.CountDocumentsAsync(FilterDefinition<TelemetryBucket>.Empty, cancellationToken: cancellationToken) > 0) return;
@@ -281,13 +281,14 @@ public sealed class InitData(IMongoDatabase mongoDatabase, ILogger<InitData>? lo
         foreach (var satelite in await satelites.Find("{}").ToListAsync())
         {
             var lastTimeStamp = await mongoDatabase.GetCollection<TelemetryFlat>(telemetryFlatCollection).Find(f => f.SatelliteId.Equals(satelite.Id)).SortByDescending(x => x.TimeStamp).FirstOrDefaultAsync(cancellationToken);
-            if (lastTimeStamp != null)
+            if (lastTimeStamp != null && !satelite.Last_telemetry_at.Equals(lastTimeStamp.TimeStamp))
             {
                 var filter = Builders<Satelite>.Filter.Eq(x => x.Id, satelite.Id);
                 var update = Builders<Satelite>.Update
                     .Set(x => x.Last_telemetry_at, lastTimeStamp.TimeStamp);
-
                 await satelites.UpdateOneAsync(filter, update);
+                
+                logger?.LogInformation("Updated last time telemetry from {n}", satelite.Name);
             }
         }
     }
