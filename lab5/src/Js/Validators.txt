@@ -1,0 +1,37 @@
+db.createCollection("MissionLogs", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "SatelliteId", "Timestamp", "Type", "Payload", "Operator"],
+      additionalProperties: false,
+      properties: {
+        _id: {
+          bsonType: "objectId"
+        },
+        SatelliteId: {
+          bsonType: "objectId",
+          description: "Идентификатор спутника"
+        },
+        Timestamp: {
+          bsonType: "date",
+          description: "Время события в UTC"
+        },
+        Type: {
+          bsonType: "string",
+          enum: ["Command", "Anomaly", "ModeChange"]
+        },
+        Payload: {
+          bsonType: "string",
+          minLength: 1,
+          description: "Детали (команда, код аномалии)"
+        },
+        Operator: {
+          bsonType: "string",
+          enum: ["Antenna", "Engine", "EnergyBlock", "Mother"]
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});

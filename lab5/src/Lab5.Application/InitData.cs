@@ -27,7 +27,7 @@ public sealed class InitData(IOptions<InitDataSetup> config, IMongoDatabase mong
         await InitFlatTelemetryAsync(config.Value.CountTelemetry, cancellationToken);
         await InitBucketTelemetryAsync(cancellationToken);
         await InitEventsAsync(config.Value.CountEvent, cancellationToken);
-        await SetLastTimePacketForSatelite(cancellationToken);
+        await SettupPacketForSatelite(cancellationToken);
     }
 
     private async Task InitSatelitesAsync(CancellationToken cancellationToken = default)
@@ -135,11 +135,14 @@ public sealed class InitData(IOptions<InitDataSetup> config, IMongoDatabase mong
             {
                 foreach (var s in satelites)
                 {
+                    var rndStation = groundStations[Random.Shared.Next(groundStations.Count)];
                     sessions.Add(new Session()
                     {
                         Id = ObjectId.Empty,
                         SatelliteId = s.Id,
-                        GroundStationId = groundStations[Random.Shared.Next(groundStations.Count)].Id,
+                        SateliteName = s.Name,
+                        GroundStationId = rndStation.Id,
+                        GroundStationName = rndStation.Name,
                         MaxElevationDeg = Random.Shared.Next(-160, 160),
                         PacketCount = Random.Shared.Next(10_000),
                         StartedAt = new DateTime(currentStart.Year, currentStart.Month, currentStart.Day, currentStart.Hour, currentStart.Minute, currentStart.Second),
@@ -175,7 +178,7 @@ public sealed class InitData(IOptions<InitDataSetup> config, IMongoDatabase mong
                     GroundStationId = session.GroundStationId,
                     SatelliteId = session.SatelliteId,
                     SignalStrength = Random.Shared.Next(0, 100),
-                    TemperatureC = Random.Shared.Next(-50, 50),
+                    TemperatureC = Random.Shared.Next(-50, 80),
                     VoltageV = Random.Shared.Next(1, 24),
                     TimeStamp = session.StartedAt
                 };
@@ -248,18 +251,19 @@ public sealed class InitData(IOptions<InitDataSetup> config, IMongoDatabase mong
         var groundStations = (await mongoDatabase.GetCollection<GroundStation>(groundStationsCollection)
             .FindAsync("{}", cancellationToken: cancellationToken)).ToList(cancellationToken);
 
-        List<string> types = ["command", "anomaly", "mode_change"];
-        List<string> operators = ["antenna", "engine", "energy block", "mother"];
+        var types = Enum.GetValues<Database.Models.MissionLog.EnType>();
+        var operators = Enum.GetValues<Database.Models.MissionLog.EnOperator>();
         List<MissionLog> sessions = new(count);
 
         for (int i = 0; i < count; i++)
         {
+
             var session = new MissionLog()
             {
                 Id = ObjectId.Empty,
                 SatelliteId = satelites[Random.Shared.Next(satelites.Count)].Id,
-                Type = types[Random.Shared.Next(types.Count)],
-                Operator = operators[Random.Shared.Next(operators.Count)],
+                Type = types[Random.Shared.Next(types.Length)],
+                Operator = operators[Random.Shared.Next(operators.Length)],
                 Payload = "---payload---",
                 Timestamp = new DateTime(Random.Shared.NextInt64(start.Ticks, end.Ticks), start.Kind)
             };
@@ -270,18 +274,25 @@ public sealed class InitData(IOptions<InitDataSetup> config, IMongoDatabase mong
         await collection.InsertManyAsync(sessions, cancellationToken: cancellationToken);
     }
 
-    public async Task SetLastTimePacketForSatelite(CancellationToken cancellationToken = default)
+    public async Task SettupPacketForSatelite(CancellationToken cancellationToken = default)
     {
         var satelites = mongoDatabase.GetCollection<Satelite>(satelitesCollection);
 
+        var collection = mongoDatabase.GetCollection<TelemetryFlat>(telemetryFlatCollection);
+
         foreach (var satelite in await satelites.Find("{}").ToListAsync())
         {
-            var lastTimeStamp = await mongoDatabase.GetCollection<TelemetryFlat>(telemetryFlatCollection).Find(f => f.SatelliteId.Equals(satelite.Id)).SortByDescending(x => x.TimeStamp).FirstOrDefaultAsync(cancellationToken);
+            var lastTimeStamp = await collection.Find(f => f.SatelliteId.Equals(satelite.Id)).SortByDescending(x => x.TimeStamp).FirstOrDefaultAsync(cancellationToken);
+            
+            var countPackets = await collection.Find(f => f.SatelliteId.Equals(satelite.Id)).CountDocumentsAsync();
+            var filter = Builders<Satelite>.Filter.Eq(x => x.Id, satelite.Id);
+
             if (lastTimeStamp != null && !satelite.Last_telemetry_at.Equals(lastTimeStamp.TimeStamp))
             {
-                var filter = Builders<Satelite>.Filter.Eq(x => x.Id, satelite.Id);
                 var update = Builders<Satelite>.Update
-                    .Set(x => x.Last_telemetry_at, lastTimeStamp.TimeStamp);
+                    .Set(x => x.Last_telemetry_at, lastTimeStamp.TimeStamp)
+                    .Set(x => x.PacketCountTotal, countPackets);
+
                 await satelites.UpdateOneAsync(filter, update);
                 
                 logger?.LogInformation("Updated last time telemetry from {n}", satelite.Name);

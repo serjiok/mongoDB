@@ -32,4 +32,14 @@ public sealed class Session
     /// Максимальный угол возвышения
     /// </summary>
     public double MaxElevationDeg {get; set;}
+
+    /// <summary>
+    /// Extended reference Название спутника
+    /// </summary>
+    public required string SateliteName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Extended reference Название наземной станции
+    /// </summary>
+    public required string GroundStationName { get; set; } = string.Empty;
 }

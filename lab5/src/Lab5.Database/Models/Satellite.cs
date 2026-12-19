@@ -34,11 +34,15 @@ public sealed class Satelite
     /// <summary>
     /// Последняя известная позиция [lon, lat]
     /// </summary>
-    //public GeoJsonPoint? Current_position {get; set;}
     public GeoJsonPoint Current_position { get; set; } = null!;
     /// <summary>
-    /// Время последнего пакета
+    /// Время последнего пакета - Computed Pattern 
     /// </summary>
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime Last_telemetry_at {get; set;}
+
+    /// <summary>
+    /// Количество пакетов - Computed Pattern 
+    /// </summary>
+    public int PacketCountTotal { get; set; }
 }

@@ -23,7 +23,7 @@ public sealed class MissionLog
     /// <summary>
     /// command / anomaly / mode_change
     /// </summary>
-    public required string Type {get; set;}
+    public required EnType Type {get; set;}
     /// <summary>
     /// Детали (команда, код аномалии)
     /// </summary>
@@ -31,5 +31,20 @@ public sealed class MissionLog
     /// <summary>
     /// Кто отправил
     /// </summary>
-    public required string Operator {get; set;}
+    public required EnOperator Operator {get; set;}
+
+    public enum EnType 
+    {
+        Command,
+        Anomaly,
+        ModeChange
+    }
+
+    public enum EnOperator
+    {
+        Antenna,
+        Engine,
+        EnergyBlock,
+        Mother
+    }
 }
