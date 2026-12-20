@@ -13,12 +13,12 @@ public sealed class Satellite
     /// <summary>
     /// Название, например CubeSat-Student-1
     /// </summary>
-    public required string Name {get; set;}
+    public string Name {get; set;}
     
     /// <summary>
     /// Номер NORAD
     /// </summary>
-    public int Norad_id { get; set; }
+    public int NoradId { get; set; }
     
     /// <summary>
     /// active / decommissioned / lost 
@@ -28,17 +28,17 @@ public sealed class Satellite
     /// <summary>
     /// Дата запуска
     /// </summary>
-    public DateTime Launch_date {get; set;}
+    public DateTime LaunchDate {get; set;}
     
     /// <summary>
     /// Последняя известная позиция [lon, lat]
     /// </summary>
-    public GeoJsonPoint? Current_position {get; set;}
+    public GeoJsonPoint? CurrentPosition {get; set;}
     
     /// <summary>
     /// Время последнего пакета - Computed Pattern
     /// </summary>
-    public DateTime Last_telemetry_at {get; set;}
+    public DateTime LastTelemetryAt {get; set;}
 
     /// <summary>
     /// Количество пакетов - Computed Pattern 

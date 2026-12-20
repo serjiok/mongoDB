@@ -109,6 +109,8 @@ internal class ConfigMapster : IRegister
         config.NewConfig<string, ObjectId>().MapWith(src => ParseObjectId(src));
 
         config.NewConfig<Database.Models.Satellite, Application.Models.Satellite>().TwoWays();
+        config.NewConfig<Database.Models.Satellite, Application.Models.SatellitePatch>().TwoWays();
+        config.NewConfig<Database.Models.Satellite, Application.Models.SatellitePut>().TwoWays();
 
         config.NewConfig<Database.Models.GroundStation, Application.Models.GroundStation>().TwoWays();
         config.NewConfig<Database.Models.Telemetry, Application.Models.TemperatureGraph>();

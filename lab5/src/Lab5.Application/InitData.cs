@@ -23,11 +23,13 @@ public sealed class InitData(IOptions<InitDataSetup> config, IMongoDatabase mong
     {
         await InitSatellitesAsync(cancellationToken);
         await InitGroudStationAsync(cancellationToken);
-        await InitSessionsAsync(cancellationToken);
+
+        await InitSessionsAsync(start, end, cancellationToken);
         await InitFlatTelemetryAsync(config.Value.CountTelemetry, cancellationToken);
         await InitBucketTelemetryAsync(cancellationToken);
+        
         await InitEventsAsync(config.Value.CountEvent, cancellationToken);
-        await SettupPacketForSatellite(cancellationToken);
+        await SetupPacketForSatellite(cancellationToken);
     }
 
     private async Task InitSatellitesAsync(CancellationToken cancellationToken = default)
@@ -94,7 +96,7 @@ public sealed class InitData(IOptions<InitDataSetup> config, IMongoDatabase mong
         await collection.InsertManyAsync([station1, station2, station3]);
     }
     
-    private async Task InitSessionsAsync(CancellationToken cancellationToken = default)
+    private async Task InitSessionsAsync(DateTime start, DateTime end, CancellationToken cancellationToken = default)
     {
         if (config.Value.CountSeansePerDay * config.Value.CountSeanseTimeInMinutes > 1440) throw new ArgumentException("Moree 1440 minutes");
 
@@ -165,6 +167,8 @@ public sealed class InitData(IOptions<InitDataSetup> config, IMongoDatabase mong
 
         logger?.LogInformation("Init Flat telemetry count - {e}", sessions.Count * count);
         List<TelemetryFlat> telemetryFlats = new(sessions.Count * count);
+
+        
 
         foreach (var session in sessions)
         {
@@ -274,7 +278,7 @@ public sealed class InitData(IOptions<InitDataSetup> config, IMongoDatabase mong
         await collection.InsertManyAsync(logs, cancellationToken: cancellationToken);
     }
 
-    public async Task SettupPacketForSatellite(CancellationToken cancellationToken = default)
+    public async Task SetupPacketForSatellite(CancellationToken cancellationToken = default)
     {
         var satellites = mongoDatabase.GetCollection<Satellite>(satellitesCollection);
 

@@ -1,5 +1,6 @@
 ﻿using Lab5.Application.Commands.Satellites;
 using Lab5.Application.Models;
+using Lab5.Database;
 using MapsterMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -12,12 +13,27 @@ namespace Lab5.WebApi.Controllers;
 [Route("[controller]")]
 public sealed class SatellitesController(IServiceProvider serviceProvider, IMediator mediator, IMapper mapper) : ControllerBase
 {
-    [HttpPost(nameof(Get))]
-    public async Task<List<Application.Models.Satellite>> Get(Filter filter, CancellationToken cancellationToken = default)
+    [HttpGet(nameof(Get))]
+    public async Task<List<Application.Models.Satellite>> Get([FromQuery] Filter filter, CancellationToken cancellationToken = default)
     {
         var satellites = await mediator.Send(new GetSatellitesCommand() { Filter = filter }, cancellationToken);
         var dto = mapper.Map<List<Application.Models.Satellite>>(satellites);
         return dto;
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(string id)
+    {
+        if (!ObjectId.TryParse(id, out var objectId))
+            return BadRequest("Invalid ObjectId format.");
+
+        var database = serviceProvider.GetRequiredService<IMongoDatabase>();
+        var collection = database.GetCollection<Database.Models.Satellite>(nameof(ContextDB.Satellites));
+        var result = (await collection.FindAsync(x => x.Id.Equals(objectId))).FirstOrDefault();
+        if (result == null) return NotFound();
+        var dto = mapper.Map<Satellite>(result);
+
+        return Ok(dto);
     }
 
     [HttpPost(nameof(Add))]
@@ -28,21 +44,68 @@ public sealed class SatellitesController(IServiceProvider serviceProvider, IMedi
         return Ok();
     }
 
-    [HttpPut(nameof(Update))]
-    public async Task<IActionResult> Update(Application.Models.Satellite item, CancellationToken cancellationToken = default)
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(string id, [FromBody]Application.Models.SatellitePut item, CancellationToken cancellationToken = default)
     {
+        if (!ObjectId.TryParse(id, out var objectId))
+            return BadRequest("Invalid ObjectId format.");
+
         var satellite = mapper.Map<Database.Models.Satellite>(item);
+        satellite.Id = objectId;
         await mediator.Send(new UpdateSatelliteCommand() { Satellite = satellite }, cancellationToken);
         return Ok();
     }
 
-    [HttpDelete(nameof(Delete))]
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> UpdatePart(string id, [FromBody]Application.Models.SatellitePatch item, CancellationToken cancellationToken = default)
+    {
+        if (!ObjectId.TryParse(id, out var objectId))
+            return BadRequest("Invalid ObjectId format.");
+
+        var database = serviceProvider.GetRequiredService<IMongoDatabase>();
+        var collection = database.GetCollection<Database.Models.Satellite>(nameof(ContextDB.Satellites));
+
+        var filter = Builders<Database.Models.Satellite>.Filter.Eq(x => x.Id, objectId);
+        var builder = Builders<Database.Models.Satellite>.Update;
+        var updates = new List<UpdateDefinition<Database.Models.Satellite>>();
+
+        if (!string.IsNullOrEmpty(item.Name)) updates.Add(builder.Set(x => x.Name, item.Name));
+        if (!string.IsNullOrEmpty(item.Status)) updates.Add(builder.Set(x=> x.Status, item.Status));
+
+        if (item.NoradId.HasValue) updates.Add(builder.Set(x => x.NoradId, item.NoradId));
+        if (item.LastTelemetryAt.HasValue) updates.Add(builder.Set(x => x.LastTelemetryAt, item.LastTelemetryAt));
+        if (item.LaunchDate.HasValue) updates.Add(builder.Set(x=>x.LaunchDate, item.LaunchDate));
+        if (item.PacketCountTotal.HasValue) updates.Add(builder.Set(x=> x.PacketCountTotal, item.PacketCountTotal));
+
+        if (item.CurrentPosition != null)
+        {
+            var newPosition = mapper.Map<Database.Models.GeoJsonPoint>(item.CurrentPosition);
+            updates.Add(builder.Set(x => x.CurrentPosition, newPosition));
+        }
+
+        if (updates.Count == 0) return BadRequest("No fields provided for update.");
+
+        var result = await collection.UpdateOneAsync(filter, builder.Combine(updates), cancellationToken: cancellationToken);
+        if (result.MatchedCount == 0)
+            return NotFound($"Satellite with id {id} not found.");
+
+        return Ok();
+    }
+
+    [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken = default)
     {
         if (!ObjectId.TryParse(id, out var objectId))
             return BadRequest("Invalid ObjectId format.");
 
         await mediator.Send(new DeleteSatelliteCommand() { Id = objectId }, cancellationToken);
+        return Ok();
+    }
+
+    [HttpGet("{id}/buckets")]
+    public async Task<IActionResult> GetBuckets(string id, [FromQuery]FilterBuckets filter, CancellationToken cancellationToken = default)
+    {
+
         return Ok();
     }
 

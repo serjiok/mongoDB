@@ -4,6 +4,7 @@ namespace Lab5.Application.Models;
 
 public sealed class TelemetryBucket
 {
+    public string Id { get; set; }
     /// <summary>
     /// Ссылка на спутник
     /// </summary>
