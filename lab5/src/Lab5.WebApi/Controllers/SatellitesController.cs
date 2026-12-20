@@ -41,12 +41,13 @@ public sealed class SatellitesController(IServiceProvider serviceProvider, IMedi
     {
         var satellite = mapper.Map<Database.Models.Satellite>(item);
         await mediator.Send(new AddSatelliteCommand() { Satellite = satellite }, cancellationToken);
-        return Ok();
+        return Created();
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(string id, [FromBody]Application.Models.SatellitePut item, CancellationToken cancellationToken = default)
     {
+        //TODO: изменение наименования влечет за собой изменение полей для MissionLogs
         if (!ObjectId.TryParse(id, out var objectId))
             return BadRequest("Invalid ObjectId format.");
 
@@ -59,6 +60,7 @@ public sealed class SatellitesController(IServiceProvider serviceProvider, IMedi
     [HttpPatch("{id}")]
     public async Task<IActionResult> UpdatePart(string id, [FromBody]Application.Models.SatellitePatch item, CancellationToken cancellationToken = default)
     {
+        //TODO: изменение наименования влечет за собой изменение полей для MissionLogs
         if (!ObjectId.TryParse(id, out var objectId))
             return BadRequest("Invalid ObjectId format.");
 
@@ -99,101 +101,93 @@ public sealed class SatellitesController(IServiceProvider serviceProvider, IMedi
             return BadRequest("Invalid ObjectId format.");
 
         await mediator.Send(new DeleteSatelliteCommand() { Id = objectId }, cancellationToken);
-        return Ok();
+        return NoContent();
     }
 
-    [HttpGet("{id}/buckets")]
-    public async Task<IActionResult> GetBuckets(string id, [FromQuery]FilterBuckets filter, CancellationToken cancellationToken = default)
-    {
+    //[HttpGet]
+    //public async Task<IActionResult> test()
+    //{
+    //    //var database = serviceProvider.GetRequiredService<IMongoDatabase>();
+    //    //var c = database.GetCollection<Database.Models.Satellite>("Satellites");
+    //    //var results = await c.Find("{}").ToListAsync();
+    //    //var dto = mapper.Map<List<Application.Models.Satellite>>(results);
+    //    //return Ok(dto);
 
-        return Ok();
-    }
+    //    // Произвольная команда в формате JSON (аналог db.users.find({ age: { $gt: 18 } }))
 
-    [HttpGet]
-    public async Task<IActionResult> test()
-    {
-        var database = serviceProvider.GetRequiredService<IMongoDatabase>();
-        var c = database.GetCollection<Database.Models.Satellite>("Satellites");
-        var results = await c.Find("{}").ToListAsync();
-        var dto = mapper.Map<List<Application.Models.Satellite>>(results);
-        return Ok(dto);
+    //    //var builder = Builders<User>.Filter;
 
-        // Произвольная команда в формате JSON (аналог db.users.find({ age: { $gt: 18 } }))
+    //    // Собираем фильтр из частей
+    //    //var filter = builder.Gt(u => u.Age, 18) & builder.Eq(u => u.Status, "active");
 
-        //var builder = Builders<User>.Filter;
+    //    //var results = await collection
+    //    //    .Find(filter)
+    //    //    .Sort(Builders<User>.Sort.Descending(u => u.Age))
+    //    //    .Limit(10)
+    //    //    .ToListAsync();
 
-        // Собираем фильтр из частей
-        //var filter = builder.Gt(u => u.Age, 18) & builder.Eq(u => u.Status, "active");
+    //    //var results = await collection
+    //    //.Find(u => u.Age > 18 && u.Status == "active")
+    //    //.SortByDescending(u => u.Age)
+    //    //.Limit(10)
+    //    //.ToListAsync();
+    //    //string jsonCommand = @"
+    //    //{
+    //    //    ""find"": ""users"",
+    //    //    ""filter"": { ""age"": { ""$gt"": 18 } },
+    //    //    ""limit"": 10
+    //    //}";
+    //    //var command = new BsonDocumentCommand<BsonDocument>(BsonDocument.Parse(jsonCommand));
+    //    //BsonDocument result = await database.RunCommandAsync(command);
+    //    //var documents = result["cursor"]["firstBatch"].AsBsonArray;
+    //    //foreach (var doc in documents)
+    //    //{
+    //    //    Console.WriteLine(doc.ToJson());
+    //    //}
 
-        //var results = await collection
-        //    .Find(filter)
-        //    .Sort(Builders<User>.Sort.Descending(u => u.Age))
-        //    .Limit(10)
-        //    .ToListAsync();
+    //    //string jsonFilter = "{ \"age\": { \"$gt\": 18 }, \"status\": \"active\" }";
+    //    //string jsonSort = "{ \"age\": -1 }";
 
-        //var results = await collection
-        //.Find(u => u.Age > 18 && u.Status == "active")
-        //.SortByDescending(u => u.Age)
-        //.Limit(10)
-        //.ToListAsync();
-        //string jsonCommand = @"
-        //{
-        //    ""find"": ""users"",
-        //    ""filter"": { ""age"": { ""$gt"": 18 } },
-        //    ""limit"": 10
-        //}";
-        //var command = new BsonDocumentCommand<BsonDocument>(BsonDocument.Parse(jsonCommand));
-        //BsonDocument result = await database.RunCommandAsync(command);
-        //var documents = result["cursor"]["firstBatch"].AsBsonArray;
-        //foreach (var doc in documents)
-        //{
-        //    Console.WriteLine(doc.ToJson());
-        //}
+    //    //var results = await collection
+    //    //    .Find(jsonFilter) // Строка неявно приводится к FilterDefinition
+    //    //    .Sort(jsonSort)   // Строка неявно приводится к SortDefinition
+    //    //    .Limit(10)
+    //    //    .ToListAsync();
 
-        //string jsonFilter = "{ \"age\": { \"$gt\": 18 }, \"status\": \"active\" }";
-        //string jsonSort = "{ \"age\": -1 }";
+    //    //    var stats = await collection.Aggregate()
+    //    //// 1. Фильтрация ($match)
+    //    //.Match(u => u.Age > 18 && u.Status == "active")
+    //    //// 2. Группировка ($group)
+    //    //.Group(
+    //    //    u => u.City, // Поле, по которому группируем (_id)
+    //    //    g => new CityStatDto
+    //    //    {
+    //    //        City = g.Key,
+    //    //        UsersCount = g.Count(),
+    //    //        AverageAge = g.Average(u => u.Age)
+    //    //    }
+    //    //)
+    //    //// 3. Сортировка ($sort)
+    //    //.SortByDescending(s => s.UsersCount)
+    //    //.ToListAsync();
 
-        //var results = await collection
-        //    .Find(jsonFilter) // Строка неявно приводится к FilterDefinition
-        //    .Sort(jsonSort)   // Строка неявно приводится к SortDefinition
-        //    .Limit(10)
-        //    .ToListAsync();
+    //    //    var usersWithOrders = await usersCollection.Aggregate()
+    //    //.Match(u => u.Id == userId)
+    //    //.Lookup<User, Order, UserWithOrdersDto>(
+    //    //    foreignCollection: ordersCollection, // С какой коллекцией объединяем
+    //    //    localField: u => u.Id,               // Поле в users
+    //    //    foreignField: o => o.UserId,         // Поле в orders
+    //    //    @as: dto => dto.Orders               // Куда положить результат (массив)
+    //    //)
+    //    //.FirstOrDefaultAsync();
 
-        //    var stats = await collection.Aggregate()
-        //// 1. Фильтрация ($match)
-        //.Match(u => u.Age > 18 && u.Status == "active")
-        //// 2. Группировка ($group)
-        //.Group(
-        //    u => u.City, // Поле, по которому группируем (_id)
-        //    g => new CityStatDto
-        //    {
-        //        City = g.Key,
-        //        UsersCount = g.Count(),
-        //        AverageAge = g.Average(u => u.Age)
-        //    }
-        //)
-        //// 3. Сортировка ($sort)
-        //.SortByDescending(s => s.UsersCount)
-        //.ToListAsync();
-
-        //    var usersWithOrders = await usersCollection.Aggregate()
-        //.Match(u => u.Id == userId)
-        //.Lookup<User, Order, UserWithOrdersDto>(
-        //    foreignCollection: ordersCollection, // С какой коллекцией объединяем
-        //    localField: u => u.Id,               // Поле в users
-        //    foreignField: o => o.UserId,         // Поле в orders
-        //    @as: dto => dto.Orders               // Куда положить результат (массив)
-        //)
-        //.FirstOrDefaultAsync();
-
-        //    var userDtos = await collection
-        //.Find(u => u.Age > 18)
-        //.Project(u => new UserShortDto
-        //{
-        //    FullName = u.FirstName + " " + u.LastName,
-        //    Email = u.Email
-        //})
-        //.ToListAsync();
-
-    }
+    //    //    var userDtos = await collection
+    //    //.Find(u => u.Age > 18)
+    //    //.Project(u => new UserShortDto
+    //    //{
+    //    //    FullName = u.FirstName + " " + u.LastName,
+    //    //    Email = u.Email
+    //    //})
+    //    //.ToListAsync();
+    //}
 }

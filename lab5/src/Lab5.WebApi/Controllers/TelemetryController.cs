@@ -71,7 +71,7 @@ public sealed class TelemetryController(IServiceProvider serviceProvider, IOptio
             await session.AbortTransactionAsync(cancellationToken);
         }
 
-        return Ok();
+        return Created();
     }
 
     [HttpGet("buckets/stream")]
@@ -118,7 +118,6 @@ public sealed class TelemetryController(IServiceProvider serviceProvider, IOptio
             }
         }
     }
-
 
     [HttpGet("buckets/{id}")]
     public async Task<IActionResult> GetBuckets(string id, CancellationToken cancellationToken = default)
