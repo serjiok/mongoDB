@@ -10,3 +10,9 @@
 /lab5/src/Lab5.Database/obj
 /lab5/src/Lab5.WebApi/bin/Debug/net11.0
 /lab5/src/Lab5.WebApi/obj
+/lab5/src/Lab5.Application/bin/Release/net11.0
+/lab5/src/Lab5.Database/bin/Release/net11.0
+/lab5/src/Lab5.WebApi/bin/Release/net11.0
+/lab5/src/Lab5.WebApi/Properties/PublishProfiles
+*.json
+*.user
