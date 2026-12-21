@@ -1,5 +1,6 @@
 ﻿using Lab5.Application;
 using Lab5.Application.Models;
+using Lab5.Application.Models.Filters;
 using Lab5.Database;
 using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
@@ -75,7 +76,7 @@ public sealed class TelemetryController(IServiceProvider serviceProvider, IOptio
     }
 
     [HttpGet("buckets/stream")]
-    public async IAsyncEnumerable<TelemetryBucketPart> GetBuckets([FromQuery]FilterBuckets filter, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    public async IAsyncEnumerable<TelemetryBucketPart> GetBuckets([FromQuery]FilterTelemetry filter, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var database = serviceProvider.GetRequiredService<IMongoDatabase>();
         var collectionBucket = database.GetCollection<Database.Models.TelemetryBucket>(nameof(ContextDB.TelemetryBuckets));
@@ -93,6 +94,9 @@ public sealed class TelemetryController(IServiceProvider serviceProvider, IOptio
         
         if (filter.Start.HasValue) filters.Add(builder.Gte(x => x.BuckedStart, filter.Start.Value));
         if (filter.End.HasValue) filters.Add(builder.Lte(x => x.BuckedEnd, filter.End.Value));
+
+        //if (filter.StartTemperatureC.HasValue) filters.Add(builder.Gte(x => x.BuckedStart, filter.Start.Value));
+        //if (filter.EndTemperatureC.HasValue) filters.Add(builder.Lte(x => x.BuckedEnd, filter.End.Value));
 
         if (!string.IsNullOrEmpty(filter.SatelliteId))
         {
@@ -120,7 +124,7 @@ public sealed class TelemetryController(IServiceProvider serviceProvider, IOptio
     }
 
     [HttpGet("buckets/{id}")]
-    public async Task<IActionResult> GetBuckets(string id, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetById(string id, CancellationToken cancellationToken = default)
     {
         if (!ObjectId.TryParse(id, out var objectId))
             return BadRequest("Invalid ObjectId format.");
@@ -131,5 +135,53 @@ public sealed class TelemetryController(IServiceProvider serviceProvider, IOptio
         if (bucket == null) return NotFound();
         var dto = mapper.Map<TelemetryBucket>(bucket);
         return Ok(dto);
+    }
+
+    [HttpGet("Flat")]
+    public async IAsyncEnumerable<TelemetryFlat> GetFlatTelemetry([FromQuery] FilterTelemetry filter, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        var database = serviceProvider.GetRequiredService<IMongoDatabase>();
+        var collectionBucket = database.GetCollection<Database.Models.TelemetryFlat>(nameof(ContextDB.TelemetryFlats));
+
+        var builder = Builders<Database.Models.TelemetryFlat>.Filter;
+        var filters = new List<FilterDefinition<Database.Models.TelemetryFlat>>();
+
+        var options = new FindOptions<Database.Models.TelemetryFlat>
+        {
+            BatchSize = 100
+        };
+
+        if (filter.Skip.HasValue) options.Skip = filter.Skip.Value;
+        if (filter.Take.HasValue) options.Limit = filter.Take.Value;
+
+        if (filter.Start.HasValue) filters.Add(builder.Gte(x => x.TimeStamp, filter.Start.Value));
+        if (filter.End.HasValue) filters.Add(builder.Lte(x => x.TimeStamp, filter.End.Value));
+
+        if (filter.StartTemperatureC.HasValue) filters.Add(builder.Gte(x => x.TemperatureC, filter.StartTemperatureC.Value));
+        if (filter.EndTemperatureC.HasValue) filters.Add(builder.Lte(x => x.TemperatureC, filter.EndTemperatureC.Value));
+
+        if (!string.IsNullOrEmpty(filter.SatelliteId))
+        {
+            var id = ObjectId.Parse(filter.SatelliteId);
+            filters.Add(builder.Eq(x => x.SatelliteId, id));
+        }
+        if (!string.IsNullOrEmpty(filter.GroundStationId))
+        {
+            var id = ObjectId.Parse(filter.GroundStationId);
+            filters.Add(builder.Eq(x => x.GroundStationId, id));
+        }
+
+        var combinedFilter = filters.Count > 0
+        ? builder.And(filters)
+        : builder.Empty;
+
+        using var cursor = await collectionBucket.FindAsync(combinedFilter, options, cancellationToken);
+        while (await cursor.MoveNextAsync(cancellationToken))
+        {
+            foreach (var bucket in cursor.Current)
+            {
+                yield return mapper.Map<TelemetryFlat>(bucket);
+            }
+        }
     }
 }

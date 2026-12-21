@@ -1,4 +1,5 @@
-﻿using Lab5.Database.Interfaces;
+﻿using Lab5.Application.Models.Filters;
+using Lab5.Database.Interfaces;
 using Lab5.Database.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -9,10 +10,10 @@ namespace Lab5.Application.Services;
 
 public sealed class SatelliteService(IWrite<ObjectId, Satellite> writeDB, IRead<ObjectId, Satellite> readDB)
 {
-    public Task<List<Satellite>> ReadAsync(Expression<Func<Satellite, bool>>? predicate = null, Models.Filter? filter = null, CancellationToken cancellationToken = default)
+    public Task<List<Satellite>> ReadAsync(Expression<Func<Satellite, bool>>? predicate = null, Filter? filter = null, CancellationToken cancellationToken = default)
         => readDB.Read(predicate).ApplyFilter(filter).ToListAsync(cancellationToken);
 
-    public Task<int> CountAsync(Expression<Func<Satellite, bool>>? predicate, Models.Filter? filter = null, CancellationToken cancellationToken = default)
+    public Task<int> CountAsync(Expression<Func<Satellite, bool>>? predicate, Filter? filter = null, CancellationToken cancellationToken = default)
         => readDB.Read(predicate).ApplyFilter(filter).CountAsync(cancellationToken);
 
     public async Task AddAsync(Satellite value, CancellationToken cancellationToken = default)
@@ -39,7 +40,7 @@ public sealed class SatelliteService(IWrite<ObjectId, Satellite> writeDB, IRead<
 
 internal static class QuerySatelliteExt
 {
-    public static IQueryable<Satellite> ApplyFilter(this IQueryable<Satellite> query, Models.Filter? filter)
+    public static IQueryable<Satellite> ApplyFilter(this IQueryable<Satellite> query, Filter? filter)
     {
         if (filter == null) return query;
 

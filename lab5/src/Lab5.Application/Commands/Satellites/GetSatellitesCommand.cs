@@ -1,4 +1,5 @@
-﻿using Lab5.Application.Services;
+﻿using Lab5.Application.Models.Filters;
+using Lab5.Application.Services;
 using Lab5.Database.Models;
 using MediatR;
 using MongoDB.Bson;
@@ -10,7 +11,7 @@ public sealed class GetSatellitesCommand : IRequest<List<Satellite>>
 {
     public ObjectId? Id { get; init; }
     public Expression<Func<Satellite, bool>>? Predicate { get; init; }
-    public Models.Filter? Filter { get; init; }
+    public Filter? Filter { get; init; }
 }
 
 internal sealed class GetSatelliteCommandHandler(SatelliteService satelliteService) : IRequestHandler<GetSatellitesCommand, List<Satellite>>

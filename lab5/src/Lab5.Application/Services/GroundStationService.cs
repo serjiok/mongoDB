@@ -1,4 +1,5 @@
-﻿using Lab5.Database.Interfaces;
+﻿using Lab5.Application.Models.Filters;
+using Lab5.Database.Interfaces;
 using Lab5.Database.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -9,10 +10,10 @@ namespace Lab5.Application.Services;
 
 public sealed class GroundStationService(IWrite<ObjectId, GroundStation> writeDB, IRead<ObjectId, GroundStation> readDB)
 {
-    public Task<List<GroundStation>> ReadAsync(Expression<Func<GroundStation, bool>>? predicate = null, Models.Filter? filter = null, CancellationToken cancellationToken = default)
+    public Task<List<GroundStation>> ReadAsync(Expression<Func<GroundStation, bool>>? predicate = null, Filter? filter = null, CancellationToken cancellationToken = default)
         => readDB.Read(predicate).ApplyFilter(filter).ToListAsync(cancellationToken);
 
-    public Task<int> CountAsync(Expression<Func<GroundStation, bool>>? predicate, Models.Filter? filter = null, CancellationToken cancellationToken = default)
+    public Task<int> CountAsync(Expression<Func<GroundStation, bool>>? predicate, Filter? filter = null, CancellationToken cancellationToken = default)
         => readDB.Read(predicate).ApplyFilter(filter).CountAsync(cancellationToken);
 
     public async Task AddAsync(GroundStation value, CancellationToken cancellationToken = default)
@@ -39,7 +40,7 @@ public sealed class GroundStationService(IWrite<ObjectId, GroundStation> writeDB
 
 internal static class QueryGroundStationExt
 {
-    public static IQueryable<GroundStation> ApplyFilter(this IQueryable<GroundStation> query, Models.Filter? filter)
+    public static IQueryable<GroundStation> ApplyFilter(this IQueryable<GroundStation> query, Filter? filter)
     {
         if (filter == null) return query;
 

@@ -343,5 +343,5 @@ db.createCollection("GroundStations", {
 });
 
 
-db.GroundStations.createIndex({ currentPosition: "2dsphere" });
+db.GroundStations.createIndex({ location: "2dsphere" });
 

@@ -1,4 +1,5 @@
 ﻿using Lab5.Application.Models;
+using Lab5.Application.Models.Filters;
 using Lab5.Database;
 using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,7 @@ namespace Lab5.WebApi.Controllers;
 public sealed class AnalyticsController(IServiceProvider serviceProvider, IMapper mapper) : ControllerBase
 {
     [HttpGet("hourly-avg")]
-    public async Task<IActionResult> GetHourlyAvg([FromQuery]FilterBuckets filter, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetHourlyAvg([FromQuery]FilterTelemetry filter, CancellationToken cancellationToken = default)
     {
         var database = serviceProvider.GetRequiredService<IMongoDatabase>();
         var collectionFlat = database.GetCollection<Database.Models.TelemetryFlat>(nameof(ContextDB.TelemetryFlats));

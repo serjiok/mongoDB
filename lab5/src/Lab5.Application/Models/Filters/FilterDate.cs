@@ -1,4 +1,4 @@
-﻿namespace Lab5.Application.Models;
+﻿namespace Lab5.Application.Models.Filters;
 
 public class FilterDate : Filter
 {
