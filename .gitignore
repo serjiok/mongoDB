@@ -16,3 +16,4 @@
 /lab5/src/Lab5.WebApi/Properties/PublishProfiles
 *.json
 *.user
+/lab5/.vs/ProjectEvaluation
